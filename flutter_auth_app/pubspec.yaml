@@ -1,0 +1,81 @@
+name: flutter_auth_app
+description: "A new Flutter project."
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+  http: ^1.1.0
+  provider: ^6.1.1
+  speech_to_text: ^7.0.0
+  permission_handler: ^11.0.1
+  
+  # OCR and Image Processing
+  google_mlkit_text_recognition: ^0.15.0
+  image_picker: ^1.0.7
+  flutter_tts: ^4.0.2
+  
+  # Object Detection - Using both Object Detection and Image Labeling for maximum accuracy
+  google_mlkit_object_detection: ^0.15.0
+  google_mlkit_image_labeling: ^0.14.1
+  image: ^4.0.17
+  
+  # Notifications
+  flutter_local_notifications: ^17.0.0
+  android_intent_plus: ^5.0.2
+  shared_preferences: ^2.2.2
+  notification_listener_service: 0.3.4
+  
+  # Email - Using flutter_email_sender for direct email sending
+  flutter_email_sender: ^6.0.2
+  
+  
+  # Location and Maps
+  geolocator: ^11.0.0
+  google_maps_flutter: ^2.5.3
+  url_launcher: ^6.3.0
+  geocoding: ^3.0.0
+  
+  # YouTube Integration
+  youtube_player_flutter: ^9.0.0
+  youtube_explode_dart: ^2.0.0
+  
+  # For News Feature
+  intl: ^0.19.0
+
+  firebase_core: ^2.22.0
+  firebase_auth: ^4.16.0    # if you want authentication
+  cloud_firestore: ^4.17.5  # if you want database
+  firebase_storage: ^11.6.5 # for storage
+  
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+
+  flutter_lints: ^5.0.0
+
+flutter:
+
+  
+  uses-material-design: true
+
+  # To add assets to your application, add an assets section, like this:
+  assets:
+    - assets/models/
+    - assets/labels/
+
+

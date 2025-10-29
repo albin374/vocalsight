@@ -1,0 +1,19 @@
+# Labels Directory
+
+Place your label files here for object detection models.
+
+## Example Files:
+- labels.txt (one label per line)
+- coco_labels.txt
+- imagenet_labels.txt
+
+## Format:
+```
+person
+bicycle
+car
+motorcycle
+...
+```
+
+Each line should contain one class label that corresponds to the model's output classes.

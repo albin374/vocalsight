@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - User Analytics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4f6dff 0%, #6a5af9 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        #admin-info {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid #eaeaea;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #4f6dff;
+            margin: 15px 0;
+        }
+        
+        .stat-label {
+            font-size: 1.1rem;
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .stat-description {
+            font-size: 0.9rem;
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+            margin: 25px 0;
+            border: 1px solid #eaeaea;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 18px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+        
+        .tab.active {
+            background: #4f6dff;
+            color: white;
+        }
+        
+        .tab:not(.active):hover {
+            background: #f5f7ff;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+            margin: 25px 0;
+            border: 1px solid #eaeaea;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 18px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f8f9ff;
+            font-weight: 700;
+            color: #444;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+        
+        tr:hover {
+            background-color: #f8f9ff;
+        }
+        
+        .feature-name {
+            font-weight: 700;
+            color: #4f6dff;
+        }
+        
+        .usage-count {
+            background: #eef4ff;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            color: #4f6dff;
+        }
+        
+        .last-used {
+            color: #666;
+            font-size: 0.95rem;
+        }
+        
+        .login-form {
+            max-width: 450px;
+            margin: 60px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border: 1px solid #eaeaea;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5f0;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus {
+            border-color: #4f6dff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(79, 109, 255, 0.1);
+        }
+        
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #4f6dff 0%, #6a5af9 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(79, 109, 255, 0.3);
+        }
+        
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 109, 255, 0.4);
+        }
+        
+        .error {
+            color: #e74c3c;
+            background: #fdf2f2;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: none;
+            border: 1px solid #fadbd8;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: #4f6dff;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #666;
+            font-size: 1rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+            margin-top: 30px;
+            border: 1px solid #eaeaea;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            th, td {
+                padding: 12px;
+                font-size: 0.9rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .login-form {
+                margin: 30px 15px;
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p style="margin-top: 8px; opacity: 0.9;">User Analytics & Management System</p>
+            </div>
+            <div id="admin-info">Welcome, Admin</div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div id="login-section">
+            <div class="login-form">
+                <h2>Admin Login</h2>
+                <div class="error" id="login-error"></div>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter admin username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password">
+                </div>
+                <button id="login-btn">Login</button>
+            </div>
+        </div>
+        
+        <div id="dashboard-section" style="display: none;">
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-value" id="total-users">0</div>
+                    <div>Registered users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Active Features</div>
+                    <div class="stat-value" id="active-features">0</div>
+                    <div>Features being used</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Interactions</div>
+                    <div class="stat-value" id="total-interactions">0</div>
+                    <div>User interactions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Most Used Feature</div>
+                    <div class="stat-value" id="most-used-feature">-</div>
+                    <div>Highest engagement</div>
+                </div>
+            </div>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="users">User Activity</div>
+                <div class="tab" data-tab="features">Feature Analytics</div>
+                <div class="tab" data-tab="all-users">All Users</div>
+            </div>
+            
+            <div class="tab-content active" id="users-tab">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Username</th>
+                                <th>Feature</th>
+                                <th>Usage Count</th>
+                                <th>Last Used</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <tr>
+                                <td colspan="5" class="loading">
+                                    <div class="spinner"></div>
+                                    <p>Loading user activity data...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="all-users-tab">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Username</th>
+                                <th>Phone Number</th>
+                                <th>Registered</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-users-table-body">
+                            <tr>
+                                <td colspan="4" class="loading">
+                                    <div class="spinner"></div>
+                                    <p>Loading users data...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="features-tab">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Feature Name</th>
+                                <th>Usage Count</th>
+                                <th>Last Used</th>
+                            </tr>
+                        </thead>
+                        <tbody id="features-table-body">
+                            <tr>
+                                <td colspan="3" class="loading">
+                                    <div class="spinner"></div>
+                                    <p>Loading feature analytics data...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Admin Dashboard &copy; <span id="current-year"></span> - User Analytics System | Current Time: <span id="current-time"></span></p>
+    </footer>
+
+    <script>
+        // Global variables
+        let credentials = null;
+        
+        // DOM Elements
+        const loginSection = document.getElementById('login-section');
+        const dashboardSection = document.getElementById('dashboard-section');
+        const loginBtn = document.getElementById('login-btn');
+        const loginError = document.getElementById('login-error');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and content
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                tab.classList.add('active');
+                
+                // Show corresponding content
+                const tabName = tab.getAttribute('data-tab');
+                document.getElementById(`${tabName}-tab`).classList.add('active');
+                
+                // Load data if not already loaded
+                if (tabName === 'users' && document.getElementById('users-table-body').innerHTML.includes('Loading')) {
+                    loadUserActivity();
+                } else if (tabName === 'features' && document.getElementById('features-table-body').innerHTML.includes('Loading')) {
+                    loadFeatureAnalytics();
+                } else if (tabName === 'all-users' && document.getElementById('all-users-table-body').innerHTML.includes('Loading')) {
+                    loadAllUsers();
+                }
+            });
+        });
+        
+        // Login functionality
+        loginBtn.addEventListener('click', async () => {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+            
+            if (!username || !password) {
+                showError('Please enter both username and password');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/admin/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+                
+                if (response.ok) {
+                    // Store credentials for future requests
+                    credentials = btoa(`${username}:${password}`);
+                    
+                    // Hide login section and show dashboard
+                    loginSection.style.display = 'none';
+                    dashboardSection.style.display = 'block';
+                    
+                    // Update admin info
+                    document.getElementById('admin-info').textContent = `Welcome, ${username}`;
+                    
+                    // Load initial data
+                    loadDashboardStats();
+                    loadUserActivity();
+                } else {
+                    const data = await response.json();
+                    showError(data.detail || 'Login failed');
+                }
+            } catch (error) {
+                showError('Network error. Please try again.');
+                console.error('Login error:', error);
+            }
+        });
+        
+        // Function to show error messages
+        function showError(message) {
+            loginError.textContent = message;
+            loginError.style.display = 'block';
+            
+            // Hide error after 5 seconds
+            setTimeout(() => {
+                loginError.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Function to load dashboard statistics
+        async function loadDashboardStats() {
+            try {
+                // Load feature analytics to get stats
+                const response = await fetch('/analytics/summary', {
+                    headers: {
+                        'Authorization': `Basic ${credentials}`
+                    }
+                });
+                
+                // Load all users to get user count
+                const usersResponse = await fetch('/users', {
+                    headers: {
+                        'Authorization': `Basic ${credentials}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Calculate stats
+                    const totalInteractions = data.reduce((sum, feature) => sum + feature.usage_count, 0);
+                    const activeFeatures = data.length;
+                    const mostUsedFeature = data.length > 0 ? data[0].feature_name : '-';
+                    
+                    // Update UI
+                    document.getElementById('active-features').textContent = activeFeatures;
+                    document.getElementById('total-interactions').textContent = totalInteractions;
+                    document.getElementById('most-used-feature').textContent = mostUsedFeature;
+                }
+                
+                // Load user count
+                if (usersResponse.ok) {
+                    const usersData = await usersResponse.json();
+                    document.getElementById('total-users').textContent = usersData.length;
+                }
+            } catch (error) {
+                console.error('Error loading dashboard stats:', error);
+            }
+        }
+        
+        // Function to load user activity data
+        async function loadUserActivity() {
+            try {
+                const response = await fetch('/analytics/user-details', {
+                    headers: {
+                        'Authorization': `Basic ${credentials}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Render table
+                    const tableBody = document.getElementById('users-table-body');
+                    if (data.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No user activity data available</td></tr>';
+                        return;
+                    }
+                    
+                    tableBody.innerHTML = data.map(item => `
+                        <tr>
+                            <td>${item.user_id}</td>
+                            <td>${item.username}</td>
+                            <td class="feature-name">${item.feature_name}</td>
+                            <td><span class="usage-count">${item.usage_count}</span></td>
+                            <td class="last-used">${new Date(item.last_used).toLocaleString()}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    document.getElementById('users-table-body').innerHTML = 
+                        '<tr><td colspan="5" style="text-align: center; color: #e74c3c;">Error loading data</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error loading user activity:', error);
+                document.getElementById('users-table-body').innerHTML = 
+                    '<tr><td colspan="5" style="text-align: center; color: #e74c3c;">Network error loading data</td></tr>';
+            }
+        }
+        
+        // Function to load all users data
+        async function loadAllUsers() {
+            try {
+                const response = await fetch('/users', {
+                    headers: {
+                        'Authorization': `Basic ${credentials}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Update total users
+                    document.getElementById('total-users').textContent = data.length;
+                    
+                    // Render table
+                    const tableBody = document.getElementById('all-users-table-body');
+                    if (data.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No users registered</td></tr>';
+                        return;
+                    }
+                    
+                    tableBody.innerHTML = data.map(user => `
+                        <tr>
+                            <td>${user.id}</td>
+                            <td>${user.username}</td>
+                            <td>${user.phone_number}</td>
+                            <td class="last-used">-</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    document.getElementById('all-users-table-body').innerHTML = 
+                        '<tr><td colspan="4" style="text-align: center; color: #e74c3c;">Error loading data</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error loading all users:', error);
+                document.getElementById('all-users-table-body').innerHTML = 
+                    '<tr><td colspan="4" style="text-align: center; color: #e74c3c;">Network error loading data</td></tr>';
+            }
+        }
+        
+        // Function to load feature analytics data
+        async function loadFeatureAnalytics() {
+            try {
+                const response = await fetch('/analytics/summary', {
+                    headers: {
+                        'Authorization': `Basic ${credentials}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Update active features count
+                    document.getElementById('active-features').textContent = data.length;
+                    
+                    // Render table
+                    const tableBody = document.getElementById('features-table-body');
+                    if (data.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="3" style="text-align: center;">No feature analytics data available</td></tr>';
+                        return;
+                    }
+                    
+                    tableBody.innerHTML = data.map(item => `
+                        <tr>
+                            <td class="feature-name">${item.feature_name}</td>
+                            <td><span class="usage-count">${item.usage_count}</span></td>
+                            <td class="last-used">${new Date(item.last_used).toLocaleString()}</td>
+                        </tr>
+                    `).join('');
+                    
+                    // Update most used feature if this is the first load
+                    if (data.length > 0) {
+                        document.getElementById('most-used-feature').textContent = data[0].feature_name;
+                    }
+                } else {
+                    document.getElementById('features-table-body').innerHTML = 
+                        '<tr><td colspan="3" style="text-align: center; color: #e74c3c;">Error loading data</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error loading feature analytics:', error);
+                document.getElementById('features-table-body').innerHTML = 
+                    '<tr><td colspan="3" style="text-align: center; color: #e74c3c;">Network error loading data</td></tr>';
+            }
+        }
+        
+        // Allow Enter key to submit login form
+        // Update current time display
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleString();
+            document.getElementById('current-year').textContent = now.getFullYear();
+        }
+        
+        // Update time every second
+        setInterval(updateTime, 1000);
+        updateTime(); // Initial call
+        
+        // Allow Enter key to submit login form
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && loginSection.style.display !== 'none') {
+                loginBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>

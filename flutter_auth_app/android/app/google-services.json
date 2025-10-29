@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "79227502315",
+    "project_id": "vocalsight2",
+    "storage_bucket": "vocalsight2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:79227502315:android:4470badda099bc4777c8ae",
+        "android_client_info": {
+          "package_name": "com.example.flutter_auth_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA9n7oIqKMg7ourot70JHYxJBDG6w1gqsA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

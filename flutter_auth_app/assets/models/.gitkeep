@@ -1,0 +1,13 @@
+# TensorFlow Lite Models Directory
+
+Place your `.tflite` model files here for object detection.
+
+## Example Models:
+- mobilenet_v2.tflite
+- ssd_mobilenet.tflite
+- efficientdet.tflite
+
+## How to Add:
+1. Download or train your TensorFlow Lite model
+2. Copy the .tflite file to this directory
+3. Update the model loading code in `object_detection_screen.dart`

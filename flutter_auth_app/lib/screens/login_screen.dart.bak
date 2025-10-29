@@ -1,0 +1,246 @@
+import 'package:flutter/material.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:provider/provider.dart';
+import 'dart:async';
+import '../services/api_service.dart';
+import '../services/user_session.dart';
+import '../models/user.dart';
+import 'register_screen.dart';
+import 'home_screen.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _phoneController = TextEditingController();
+  final _apiService = ApiService();
+  bool _isLoading = false;
+  
+  // Speech to text
+  late stt.SpeechToText _speech;
+  bool _isListeningPhone = false;
+  bool _speechAvailable = false;
+  
+  // Text to speech for login announcement
+  final FlutterTts _flutterTts = FlutterTts();
+
+  @override
+  void initState() {
+    super.initState();
+    _speech = stt.SpeechToText();
+    _initSpeech();
+    _initTts();
+  }
+
+  void _initSpeech() async {
+    _speechAvailable = await _speech.initialize(
+      onStatus: (status) {},
+      onError: (error) {},
+    );
+    setState(() {});
+  }
+
+  void _initTts() async {
+    await _flutterTts.setLanguage("en-US");
+    await _flutterTts.setSpeechRate(0.4);
+    await _flutterTts.setVolume(1.0);
+    await _flutterTts.setPitch(1.0);
+  }
+
+  // Method to speak error messages
+  Future<void> _speakErrorMessage(String message) async {
+    await _flutterTts.speak(message);
+  }
+
+  void _startListening() async {
+    if (!_speechAvailable) {
+      String errorMessage = 'Speech recognition not available';
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Speech recognition not available'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      _speakErrorMessage(errorMessage); // Add voice announcement
+      return;
+    }
+
+    setState(() {
+      _isListeningPhone = true;
+    });
+
+    await _speech.listen(
+      onResult: (result) {
+        if (mounted) {
+          setState(() {
+            // For phone number, extract only digits
+            String recognizedText = result.recognizedWords;
+            _phoneController.text = recognizedText.replaceAll(RegExp(r'[^0-9]'), '');
+          });
+          
+          // If final result, stop listening
+          if (result.finalResult) {
+            _stopListening();
+          }
+        }
+      },
+      listenFor: const Duration(seconds: 10),
+      pauseFor: const Duration(seconds: 5),
+      listenOptions: stt.SpeechListenOptions(
+        partialResults: true,
+        cancelOnError: true,
+        listenMode: stt.ListenMode.confirmation,
+      ),
+    );
+
+    // Auto-stop after duration
+    Future.delayed(const Duration(seconds: 10), () {
+      if (mounted && _isListeningPhone) {
+        _stopListening();
+      }
+    });
+  }
+
+  void _stopListening() {
+    _speech.stop();
+    setState(() {
+      _isListeningPhone = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    _speech.stop();
+    _flutterTts.stop();
+    super.dispose();
+  }
+
+  Future<void> _handleLogin() async {
+    if (_formKey.currentState!.validate()) {
+      setState(() {
+        _isLoading = true;
+      });
+
+      final result = await _apiService.login(_phoneController.text);
+
+      setState(() {
+        _isLoading = false;
+      });
+
+      if (result['success']) {
+        // Create user object and store in session
+        final user = User.fromJson(result['data']);
+        if (mounted) {
+          Provider.of<UserSession>(context, listen: false).setUser(user);
+        }
+        
+        // Announce successful login with full name and brief feature overview
+        final username = result['data']['username'];
+        String welcomeMessage = 'Login successful, welcome $username to VocalSight. ';
+        welcomeMessage += 'You are now on the home screen with 8 feature cards. ';
+        welcomeMessage += 'Swipe to explore features like OCR Scanner, WhatsApp Messages, Voice Navigation, and more.';
+        
+        // Set up completion handler to navigate after TTS finishes
+        Completer<void> ttsCompleter = Completer<void>();
+        _flutterTts.setCompletionHandler(() {
+          if (!ttsCompleter.isCompleted) {
+            ttsCompleter.complete();
+          }
+        });
+        
+        // Set up error handler in case TTS fails
+        _flutterTts.setErrorHandler((msg) {
+          if (!ttsCompleter.isCompleted) {
+            ttsCompleter.complete();
+          }
+        });
+        
+        // Speak the welcome message
+        await _flutterTts.speak(welcomeMessage);
+        
+        // Wait for TTS to complete or timeout after 15 seconds
+        await Future.any([
+          ttsCompleter.future,
+          Future.delayed(const Duration(seconds: 15))
+        ]);
+        
+        if (mounted) {
+          String successMessage = result['data']['message'];
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(successMessage),
+              backgroundColor: Colors.green,
+            ),
+          );
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => HomeScreen(
+                username: result['data']['username'],
+                phoneNumber: result['data']['phone_number'],
+              ),
+            ),
+          );
+        }
+      } else {
+        String errorMessage = result['message'];
+        String voiceCommandMessage = '';
+        
+        // Provide more specific error messages based on the error type
+        if (errorMessage.contains('not found')) {
+          voiceCommandMessage = 'Phone number not found. Please check your phone number or register for a new account.';
+        } else if (errorMessage.contains('Network error')) {
+          voiceCommandMessage = 'Network connection error. Please check your internet connection and try again.';
+        } else {
+          voiceCommandMessage = 'Login failed. $errorMessage';
+        }
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(errorMessage),
+              backgroundColor: Colors.red,
+            ),
+          );
+          // Announce error message with specific voice commands
+          await _speakErrorMessage(voiceCommandMessage);
+        }
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Login'),
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Icon(
+                  Icons.account_circle,
+                  size: 100,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(height: 40),
+                Text(
+                  'Welcome Back!',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height
